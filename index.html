@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cricketdawg 🐔</title>
+
+  <!-- ── PWA / Installability ── -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2d6a1e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- iOS "Add to Home Screen" support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="cricketdawg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
+  <!-- Splash / description -->
+  <meta name="description" content="Harvest &amp; Sales Tracker — Your farm. Your story." />
+  <meta name="application-name" content="cricketdawg" />
+  <style>
+    /* ============================================================
+       CSS VARIABLES & RESET
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --forest:    #1e4d0f;
+      --green:     #2d6a1e;
+      --sage:      #4a8c30;
+      --pale:      #a8d878;
+      --cream:     #fdf6e3;
+      --cream2:    #f0e6c8;
+      --earth:     #6d4c28;
+      --straw:     #f4c842;
+      --straw2:    #d4a800;
+      --barn:      #8b1a1a;
+      --sky:       #d4ecd4;
+      --txt:       #2c1a0e;
+      --txt2:      #5a3e28;
+      --shadow:    rgba(0,0,0,.15);
+      --radius:    12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: var(--cream);
+      color: var(--txt);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 100px;
+    }
+
+    /* ============================================================
+       QUOTE BANNER
+    ============================================================ */
+    .quote-banner {
+      background: linear-gradient(135deg, var(--forest) 0%, #2a5a10 50%, #1e5c0c 100%);
+      color: #d8f0a0;
+      padding: 22px 80px;
+      text-align: center;
+      font-style: italic;
+      font-size: 1.28rem;
+      line-height: 1.65;
+      position: relative;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 3px solid #0e2e06;
+      letter-spacing: .02em;
+    }
+    .quote-banner::before {
+      content: '\201C';
+      font-size: 7rem;
+      position: absolute;
+      left: 14px;
+      top: -10px;
+      opacity: .18;
+      line-height: 1;
+      font-family: Georgia, serif;
+    }
+    .quote-banner::after {
+      content: '\201D';
+      font-size: 7rem;
+      position: absolute;
+      right: 14px;
+      bottom: -28px;
+      opacity: .18;
+      line-height: 1;
+      font-family: Georgia, serif;
+    }
+    #quoteText {
+      max-width: 820px;
+      text-shadow: 0 1px 3px rgba(0,0,0,.3);
+      font-size: 1.28rem;
+    }
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    .header {
+      background: linear-gradient(135deg, var(--green), var(--sage));
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 10px var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .logo-icon { width: 82px; height: 65px; flex-shrink: 0; }
+    .logo-text h1 {
+      color: #fff;
+      font-size: 1.9rem;
+      font-weight: bold;
+      text-shadow: 1px 2px 4px rgba(0,0,0,.3);
+      letter-spacing: -.5px;
+    }
+    /* tagline removed */
+    .header-date {
+      color: #b8e090;
+      font-size: .85rem;
+      text-align: right;
+    }
+    .header-date .day { font-size: 1.1rem; color: #fff; font-weight: bold; }
+
+    /* ============================================================
+       NAV
+    ============================================================ */
+    nav {
+      background: var(--forest);
+      display: flex;
+      padding: 0 24px;
+      border-bottom: 2px solid #0e2e06;
+    }
+    .nav-btn {
+      padding: 12px 26px;
+      background: none;
+      border: none;
+      color: #7ab858;
+      cursor: pointer;
+      font-size: .95rem;
+      font-family: Georgia, serif;
+      border-bottom: 3px solid transparent;
+      transition: all .2s;
+      letter-spacing: .3px;
+    }
+    .nav-btn:hover { color: #fff; background: rgba(255,255,255,.06); }
+    .nav-btn.active { color: var(--straw); border-bottom-color: var(--straw); }
+
+    /* ============================================================
+       MAIN / TABS
+    ============================================================ */
+    .main { max-width: 1120px; margin: 0 auto; padding: 28px 24px; }
+    .tab-content { display: none; animation: fadeUp .3s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       CARDS
+    ============================================================ */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 2px 14px var(--shadow);
+      border: 1px solid var(--cream2);
+      margin-bottom: 22px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--cream2);
+    }
+    .card-header h2 { color: var(--forest); font-size: 1.25rem; }
+
+    /* ============================================================
+       STAT CARDS
+    ============================================================ */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,.12);
+    }
+    .stat-card.green  { background: linear-gradient(135deg,#1e6611,#3a9228); color:#fff; }
+    .stat-card.gold   { background: linear-gradient(135deg,#b88a00,#f0c22a); color:#3a2800; }
+    .stat-card.earth  { background: linear-gradient(135deg,#5a3010,#8b5e30); color:#fff; }
+    .stat-card.sky    { background: linear-gradient(135deg,#2a7a40,#48b870); color:#fff; }
+    .stat-card .s-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .stat-card .s-val  { font-size: 2rem; font-weight: bold; display: block; line-height:1; }
+    .stat-card .s-lbl  { font-size: .78rem; opacity: .82; margin-top: 5px; letter-spacing:.5px; text-transform: uppercase; }
+
+    /* ============================================================
+       DASHBOARD LAYOUT
+    ============================================================ */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 22px;
+    }
+    @media (max-width: 720px) { .dash-grid { grid-template-columns: 1fr; } }
+
+    /* Bar chart */
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .bar-lbl  { width: 110px; font-size: .82rem; color: var(--txt2); text-align:right; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .bar-wrap { flex: 1; background: var(--cream2); border-radius: 6px; height: 22px; overflow: hidden; }
+    .bar-fill  { height: 100%; border-radius: 6px; background: linear-gradient(to right, var(--green), var(--pale)); transition: width .6s ease; }
+    .bar-val  { font-size: .78rem; color: var(--txt2); width: 54px; }
+
+    /* Recent activity */
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--cream2);
+      font-size: .88rem;
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .a-badge {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items:center; justify-content:center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .a-badge.harvest { background: #e8f5d0; }
+    .a-badge.sale    { background: #fff3cd; }
+    .a-info { flex: 1; }
+    .a-main { font-weight: bold; color: var(--forest); }
+    .a-sub  { font-size: .76rem; color: var(--txt2); }
+    .a-amt  { font-weight: bold; color: var(--earth); }
+
+    /* ============================================================
+       FORMS
+    ============================================================ */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: .82rem; color: var(--txt2); font-weight: bold; letter-spacing: .3px; }
+    input, select, textarea {
+      padding: 10px 13px;
+      border: 2px solid var(--cream2);
+      border-radius: 8px;
+      font-size: .92rem;
+      font-family: Georgia, serif;
+      background: var(--cream);
+      color: var(--txt);
+      transition: border-color .2s;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--sage);
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+
+    /* ============================================================
+       BUTTONS
+    ============================================================ */
+    .btn {
+      padding: 11px 22px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: .92rem;
+      font-family: Georgia, serif;
+      font-weight: bold;
+      transition: all .18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--forest); transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,.2); }
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: .76rem;
+      border-radius: 6px;
+    }
+    .btn-del { background: #c0392b; color: #fff; }
+    .btn-del:hover { background: #a93226; }
+    .btn-edit { background: var(--earth); color: #fff; }
+    .btn-edit:hover { background: #5a3a18; }
+
+    /* ============================================================
+       TABLE
+    ============================================================ */
+    .table-wrap { overflow-x: auto; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    thead th {
+      background: var(--forest);
+      color: #b8e090;
+      padding: 11px 13px;
+      text-align: left;
+      font-weight: normal;
+      letter-spacing: .4px;
+      white-space: nowrap;
+    }
+    thead th:first-child { border-radius: 8px 0 0 0; }
+    thead th:last-child  { border-radius: 0 8px 0 0; }
+    td { padding: 9px 13px; border-bottom: 1px solid var(--cream2); vertical-align: middle; }
+    tr:nth-child(even) td { background: #fafaf4; }
+    tr:hover td { background: #edf8e0; }
+    .empty-row td { text-align: center; padding: 36px; color: #aaa; font-style: italic; }
+
+    /* Produce tag */
+    .tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: .78rem;
+      background: #e0f4c0;
+      color: var(--forest);
+      border: 1px solid #b8dca0;
+    }
+
+    /* ============================================================
+       FARM SCENE (fixed bottom)
+    ============================================================ */
+    .farm-scene {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 86px;
+      z-index: 50;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .grass {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 32px;
+      background: linear-gradient(to bottom, #5aac1a 0%, #3d7a10 100%);
+      border-top: 4px solid #6abe28;
+    }
+    /* grass blades */
+    .grass::before {
+      content: '';
+      position: absolute;
+      top: -8px; left: 0; right: 0;
+      height: 10px;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent, transparent 8px,
+        #6abe28 8px, #6abe28 10px
+      );
+    }
+
+    /* ============================================================
+       CHICKEN
+    ============================================================ */
+    .chicken {
+      position: absolute;
+      bottom: 30px;
+      width: 48px;
+      height: 48px;
+      pointer-events: all;
+      cursor: pointer;
+      transform-origin: center bottom;
+      will-change: transform, left;
+    }
+    @keyframes chickBob {
+      0%,100% { transform: scaleX(var(--facing,1)) translateY(0); }
+      50%      { transform: scaleX(var(--facing,1)) translateY(-3px); }
+    }
+    @keyframes chickPeck {
+      0%,100% { transform: scaleX(var(--facing,1)) rotate(0deg); transform-origin: center bottom; }
+      40%     { transform: scaleX(var(--facing,1)) rotate(22deg); transform-origin: center bottom; }
+    }
+    .chicken.walk { animation: chickBob .45s ease-in-out infinite; }
+    .chicken.peck { animation: chickPeck .35s ease-in-out 3; }
+
+    /* ============================================================
+       JUMPING SPIDER
+    ============================================================ */
+    .spider {
+      position: fixed;
+      width: 42px; height: 42px;
+      z-index: 300;
+      cursor: pointer;
+      pointer-events: all;
+      transition: left .7s cubic-bezier(.68,-0.55,.265,1.55),
+                  top  .7s cubic-bezier(.68,-0.55,.265,1.55);
+      will-change: left, top;
+    }
+    @keyframes spiderIdle {
+      0%,100% { transform: scale(1) rotate(-4deg); }
+      50%     { transform: scale(1.08) rotate(4deg); }
+    }
+    .spider svg { animation: spiderIdle 2.2s ease-in-out infinite; }
+    .spider:hover svg { animation: none; transform: scale(1.2); }
+
+    /* ============================================================
+       MODAL (Easter Egg + Spider)
+    ============================================================ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      z-index: 600;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--cream);
+      border-radius: 18px;
+      padding: 36px 32px;
+      max-width: 420px;
+      width: 92%;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 12px 48px rgba(0,0,0,.35);
+      border: 3px solid var(--straw);
+      animation: modalPop .35s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes modalPop {
+      from { transform: scale(.7); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .modal h2 { color: var(--forest); font-size: 1.7rem; margin-bottom: 14px; }
+    .modal p  { color: var(--txt2); line-height: 1.75; margin-bottom: 12px; font-size: .95rem; }
+    .modal .big-emoji { font-size: 3rem; margin-bottom: 12px; display: block; }
+    .modal-close {
+      position: absolute; top: 12px; right: 16px;
+      background: none; border: none;
+      font-size: 1.5rem; cursor: pointer;
+      color: var(--txt2); line-height: 1;
+    }
+    .modal-close:hover { color: var(--barn); }
+    .secret-harvest {
+      background: linear-gradient(135deg, var(--forest), var(--sage));
+      color: #cde8a0;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 14px 0;
+      font-size: 1.1rem;
+    }
+
+    /* ============================================================
+       TOAST
+    ============================================================ */
+    .toast {
+      position: fixed;
+      top: 76px; right: 20px;
+      background: var(--green);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.25);
+      z-index: 1000;
+      transform: translateX(160px);
+      opacity: 0;
+      transition: all .3s cubic-bezier(.34,1.56,.64,1);
+      font-size: .9rem;
+    }
+    .toast.show { transform: translateX(0); opacity: 1; }
+
+    /* ============================================================
+       SECTION TITLES & MISC
+    ============================================================ */
+    .section-title {
+      color: var(--forest);
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      font-size: .72rem;
+      background: var(--cream2);
+      color: var(--txt2);
+      padding: 3px 9px;
+      border-radius: 10px;
+      font-style: normal;
+    }
+    .no-data {
+      text-align: center;
+      padding: 40px;
+      color: #bbb;
+      font-style: italic;
+      font-size: .95rem;
+    }
+    .flex-end { display: flex; justify-content: flex-end; gap: 10px; }
+    .mt8 { margin-top: 8px; }
+
+    /* ============================================================
+       SCROLLBAR
+    ============================================================ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--cream); }
+    ::-webkit-scrollbar-thumb { background: var(--sage); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     QUOTE BANNER
+════════════════════════════════════════════ -->
+<div class="quote-banner"><span id="quoteText">Loading wisdom...</span></div>
+
+<!-- ═══════════════════════════════════════════
+     HEADER
+════════════════════════════════════════════ -->
+<header class="header">
+  <div class="logo" id="logoBtn" title="Click 5× fast for a secret!">
+    <!-- cricketdawg holding-hands logo (chicken + cat, no background/text) -->
+    <svg class="logo-icon" viewBox="100 168 428 338" xmlns="http://www.w3.org/2000/svg">
+      <!-- === CAT (right side, standing on hind legs) === -->
+      <g transform="translate(350, 260)">
+        <path d="M55,80 C90,60 110,20 100,-15 C95,-30 80,-25 85,-5 C90,20 75,55 50,75"
+              fill="#2D2D2D" stroke="#1a1a1a" stroke-width="2"/>
+        <ellipse cx="-15" cy="155" rx="18" ry="32" fill="#2D2D2D"/>
+        <ellipse cx="25"  cy="155" rx="18" ry="32" fill="#2D2D2D"/>
+        <ellipse cx="-15" cy="188" rx="16" ry="9" fill="white" stroke="#ddd" stroke-width="1"/>
+        <ellipse cx="25"  cy="188" rx="16" ry="9" fill="white" stroke="#ddd" stroke-width="1"/>
+        <path d="M-25,185 C-25,181 -22,181 -22,185" stroke="#ccc" stroke-width="1.5" fill="none"/>
+        <path d="M-15,184 C-15,180 -12,180 -12,184" stroke="#ccc" stroke-width="1.5" fill="none"/>
+        <path d="M-5,185 C-5,181 -2,181 -2,185"    stroke="#ccc" stroke-width="1.5" fill="none"/>
+        <path d="M15,185 C15,181 18,181 18,185"    stroke="#ccc" stroke-width="1.5" fill="none"/>
+        <path d="M25,184 C25,180 28,180 28,184"    stroke="#ccc" stroke-width="1.5" fill="none"/>
+        <path d="M35,185 C35,181 38,181 38,185"    stroke="#ccc" stroke-width="1.5" fill="none"/>
+        <ellipse cx="5" cy="80" rx="55" ry="70" fill="#2D2D2D"/>
+        <ellipse cx="5" cy="90" rx="32" ry="55" fill="white"/>
+        <path d="M45,50 C65,40 70,25 65,15" stroke="#2D2D2D" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <ellipse cx="65" cy="12" rx="10" ry="8" fill="#2D2D2D"/>
+        <path d="M-40,55 C-60,45 -75,35 -80,30" stroke="#2D2D2D" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-82" cy="28" rx="12" ry="10" fill="#2D2D2D"/>
+        <g transform="translate(5, -15)">
+          <ellipse cx="0" cy="0" rx="48" ry="42" fill="white" stroke="#eee" stroke-width="1"/>
+          <path d="M-48,-5 C-48,-25 -35,-42 0,-42 C-15,-42 -44,-22 -48,-5Z" fill="#2D2D2D"/>
+          <path d="M48,-5 C48,-25 35,-42 0,-42 C15,-42 44,-22 48,-5Z"  fill="#2D2D2D"/>
+          <path d="M-33,-30 L-48,-65 L-15,-38Z" fill="#2D2D2D"/>
+          <path d="M33,-30 L48,-65 L15,-38Z"    fill="#2D2D2D"/>
+          <path d="M-30,-34 L-42,-58 L-20,-40Z" fill="#FFB5C5"/>
+          <path d="M30,-34 L42,-58 L20,-40Z"    fill="#FFB5C5"/>
+          <ellipse cx="-16" cy="-5" rx="11" ry="12" fill="white"/>
+          <ellipse cx="16"  cy="-5" rx="11" ry="12" fill="white"/>
+          <ellipse cx="-16" cy="-4" rx="7"  ry="8"  fill="#4CAF50"/>
+          <ellipse cx="16"  cy="-4" rx="7"  ry="8"  fill="#4CAF50"/>
+          <ellipse cx="-16" cy="-5" rx="4"  ry="5"  fill="#1a1a1a"/>
+          <ellipse cx="16"  cy="-5" rx="4"  ry="5"  fill="#1a1a1a"/>
+          <circle cx="-14" cy="-7" r="2.2" fill="white"/>
+          <circle cx="18"  cy="-7" r="2.2" fill="white"/>
+          <path d="M0,6 L-4,11 L4,11Z" fill="#FFB5C5"/>
+          <path d="M0,11 C-3,16 -8,18 -11,16" stroke="#2D2D2D" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M0,11 C3,16 8,18 11,16"   stroke="#2D2D2D" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <line x1="-15" y1="10" x2="-48" y2="3"  stroke="#999" stroke-width="1"/>
+          <line x1="-15" y1="13" x2="-48" y2="13" stroke="#999" stroke-width="1"/>
+          <line x1="-15" y1="16" x2="-48" y2="23" stroke="#999" stroke-width="1"/>
+          <line x1="15"  y1="10" x2="48"  y2="3"  stroke="#999" stroke-width="1"/>
+          <line x1="15"  y1="13" x2="48"  y2="13" stroke="#999" stroke-width="1"/>
+          <line x1="15"  y1="16" x2="48"  y2="23" stroke="#999" stroke-width="1"/>
+        </g>
+      </g>
+
+      <!-- === CHICKEN (left side, standing) === -->
+      <g transform="translate(220, 275)">
+        <path d="M-35,40 C-65,25 -70,0 -58,-15"  stroke="#E8D098" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M-32,35 C-60,15 -62,-5 -48,-20"  stroke="#D4BC78" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M-30,45 C-60,35 -72,10 -62,-5"   stroke="#F5DEB3" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M-12,95 L-15,140 L-25,148 M-15,140 L-15,150 M-15,140 L-7,148"
+              stroke="#E8A030" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M18,95 L20,140 L10,148 M20,140 L20,150 M20,140 L28,148"
+              stroke="#E8A030" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="0" cy="55" rx="45" ry="45" fill="#F5DEB3"/>
+        <path d="M-30,40 C-42,60 -25,85 -5,70 C-18,65 -30,50 -30,40Z" fill="#E8D098"/>
+        <path d="M35,40 C55,30 70,25 78,22" stroke="#F5DEB3" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <ellipse cx="80" cy="20" rx="10" ry="8" fill="#E8D098"/>
+        <ellipse cx="0" cy="20" rx="20" ry="25" fill="#F5DEB3"/>
+        <circle cx="0" cy="-10" r="25" fill="#F5DEB3"/>
+        <path d="M-8,-35 C-5,-48 -1,-42 2,-50 C5,-42 9,-48 11,-35 C7,-30 -4,-30 -8,-35Z" fill="#E53935"/>
+        <path d="M5,12 C10,17 8,24 3,20Z" fill="#E53935"/>
+        <path d="M18,-8 L32,-3 L18,2Z" fill="#FFA726"/>
+        <circle cx="10" cy="-12" r="6"   fill="white"/>
+        <circle cx="11" cy="-12" r="3.5" fill="#1a1a1a"/>
+        <circle cx="12" cy="-13" r="1.5" fill="white"/>
+        <ellipse cx="18" cy="-3" rx="6" ry="4" fill="#FFB5C5" opacity="0.5"/>
+      </g>
+
+      <!-- Heart between them -->
+      <g transform="translate(287, 275)">
+        <path d="M0,-8 C-2,-12 -8,-12 -8,-6 C-8,-2 0,5 0,5 C0,5 8,-2 8,-6 C8,-12 2,-12 0,-8Z"
+              fill="#E53935" opacity="0.85"/>
+      </g>
+    </svg>
+    <div class="logo-text">
+      <h1>cricketdawg</h1>
+    </div>
+  </div>
+  <div class="header-date">
+    <div class="day" id="headerDay"></div>
+    <div id="headerDate"></div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════
+     NAV
+════════════════════════════════════════════ -->
+<nav>
+  <button class="nav-btn active" data-tab="dashboard" onclick="showTab('dashboard')">📊 Dashboard</button>
+  <button class="nav-btn" data-tab="harvest" onclick="showTab('harvest')">🌾 Harvest Log</button>
+  <button class="nav-btn" data-tab="sales" onclick="showTab('sales')">💰 Sales Log</button>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════════════ -->
+<main class="main">
+
+  <!-- ── DASHBOARD ── -->
+  <div id="dashboard" class="tab-content active">
+    <div class="stats-row" id="statsRow"></div>
+    <div class="dash-grid">
+      <div>
+        <div class="card">
+          <div class="card-header"><h2>🌾 Harvest by Produce</h2></div>
+          <div id="harvestChart"><div class="no-data">No harvest data yet.</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>💰 Revenue by Produce</h2></div>
+          <div id="salesChart"><div class="no-data">No sales data yet.</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-header"><h2>📋 Recent Activity</h2></div>
+          <div id="recentActivity"><div class="no-data">Nothing logged yet. Start tracking!</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HARVEST LOG ── -->
+  <div id="harvest" class="tab-content">
+    <h2 class="section-title">🌾 Harvest Log <span class="pill" id="harvestCount">0 entries</span></h2>
+    <div class="card" id="harvestFormCard">
+      <div class="card-header">
+        <h2 id="harvestFormTitle">Record a Harvest</h2>
+        <button class="btn btn-sm btn-edit" id="harvestCancelBtn" style="display:none" onclick="cancelHarvestEdit()">✕ Cancel</button>
+      </div>
+      <input type="hidden" id="harvestEditId" value="" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="hDate">Date</label>
+          <input type="date" id="hDate" />
+        </div>
+        <div class="form-group">
+          <label for="hProduce">Produce</label>
+          <select id="hProduce">
+            <option value="">-- Select --</option>
+            <optgroup label="Vegetables">
+              <option>Tomatoes</option><option>Lettuce</option><option>Kale</option>
+              <option>Spinach</option><option>Carrots</option><option>Beets</option>
+              <option>Radishes</option><option>Cucumbers</option><option>Zucchini</option>
+              <option>Peppers</option><option>Green Beans</option><option>Peas</option>
+              <option>Corn</option><option>Potatoes</option><option>Sweet Potatoes</option>
+              <option>Onions</option><option>Garlic</option><option>Broccoli</option>
+              <option>Cauliflower</option><option>Cabbage</option>
+            </optgroup>
+            <optgroup label="Fruits & Berries">
+              <option>Strawberries</option><option>Blueberries</option><option>Raspberries</option>
+              <option>Apples</option><option>Squash</option><option>Pumpkin</option><option>Melon</option>
+            </optgroup>
+            <optgroup label="Herbs">
+              <option>Basil</option><option>Cilantro</option><option>Parsley</option>
+              <option>Thyme</option><option>Rosemary</option><option>Mint</option><option>Dill</option>
+            </optgroup>
+            <optgroup label="Other">
+              <option>Eggs</option><option>Microgreens</option><option>Mushrooms</option>
+              <option>Honey</option><option>Other</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="hCustomProduce">Or type produce name</label>
+          <input type="text" id="hCustomProduce" placeholder="e.g. Dragon Tongue Beans" />
+        </div>
+        <div class="form-group">
+          <label for="hQty">Quantity</label>
+          <input type="number" id="hQty" placeholder="0" min="0" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label for="hUnit">Unit</label>
+          <select id="hUnit">
+            <option value="lbs">lbs</option>
+            <option value="kg">kg</option>
+            <option value="oz">oz</option>
+            <option value="g">g</option>
+            <option value="dozen">dozen</option>
+            <option value="units">units</option>
+            <option value="bunches">bunches</option>
+            <option value="heads">heads</option>
+            <option value="crates">crates</option>
+            <option value="bags">bags</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="hNotes">Notes</label>
+          <input type="text" id="hNotes" placeholder="Optional notes..." />
+        </div>
+      </div>
+      <div class="flex-end">
+        <button class="btn btn-primary" onclick="submitHarvest()">🌾 Save Harvest</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Harvest Records</h2></div>
+      <div class="table-wrap">
+        <table id="harvestTable">
+          <thead>
+            <tr>
+              <th>Date</th><th>Produce</th><th>Quantity</th><th>Notes</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="harvestBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SALES LOG ── -->
+  <div id="sales" class="tab-content">
+    <h2 class="section-title">💰 Sales Log <span class="pill" id="salesCount">0 entries</span></h2>
+    <div class="card" id="salesFormCard">
+      <div class="card-header">
+        <h2 id="salesFormTitle">Record a Sale</h2>
+        <button class="btn btn-sm btn-edit" id="salesCancelBtn" style="display:none" onclick="cancelSaleEdit()">✕ Cancel</button>
+      </div>
+      <input type="hidden" id="salesEditId" value="" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="sDate">Date</label>
+          <input type="date" id="sDate" />
+        </div>
+        <div class="form-group">
+          <label for="sProduce">Produce</label>
+          <select id="sProduce">
+            <option value="">-- Select --</option>
+            <optgroup label="Vegetables">
+              <option>Tomatoes</option><option>Lettuce</option><option>Kale</option>
+              <option>Spinach</option><option>Carrots</option><option>Beets</option>
+              <option>Radishes</option><option>Cucumbers</option><option>Zucchini</option>
+              <option>Peppers</option><option>Green Beans</option><option>Peas</option>
+              <option>Corn</option><option>Potatoes</option><option>Sweet Potatoes</option>
+              <option>Onions</option><option>Garlic</option><option>Broccoli</option>
+              <option>Cauliflower</option><option>Cabbage</option>
+            </optgroup>
+            <optgroup label="Fruits & Berries">
+              <option>Strawberries</option><option>Blueberries</option><option>Raspberries</option>
+              <option>Apples</option><option>Squash</option><option>Pumpkin</option><option>Melon</option>
+            </optgroup>
+            <optgroup label="Herbs">
+              <option>Basil</option><option>Cilantro</option><option>Parsley</option>
+              <option>Thyme</option><option>Rosemary</option><option>Mint</option><option>Dill</option>
+            </optgroup>
+            <optgroup label="Other">
+              <option>Eggs</option><option>Microgreens</option><option>Mushrooms</option>
+              <option>Honey</option><option>Other</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sCustomProduce">Or type produce name</label>
+          <input type="text" id="sCustomProduce" placeholder="e.g. Dragon Tongue Beans" />
+        </div>
+        <div class="form-group">
+          <label for="sQty">Quantity Sold</label>
+          <input type="number" id="sQty" placeholder="0" min="0" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label for="sUnit">Unit</label>
+          <select id="sUnit">
+            <option value="lbs">lbs</option>
+            <option value="kg">kg</option>
+            <option value="oz">oz</option>
+            <option value="g">g</option>
+            <option value="dozen">dozen</option>
+            <option value="units">units</option>
+            <option value="bunches">bunches</option>
+            <option value="heads">heads</option>
+            <option value="crates">crates</option>
+            <option value="bags">bags</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sPrice">Price per Unit ($)</label>
+          <input type="number" id="sPrice" placeholder="0.00" min="0" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label for="sBuyer">Buyer / Market</label>
+          <select id="sBuyer">
+            <option value="">-- Select --</option>
+            <option>Farmers Market</option>
+            <option>CSA Member</option>
+            <option>Direct Customer</option>
+            <option>Restaurant</option>
+            <option>Wholesale</option>
+            <option>Online</option>
+            <option>Farm Stand</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sNotes">Notes</label>
+          <input type="text" id="sNotes" placeholder="Optional notes..." />
+        </div>
+      </div>
+      <div class="flex-end">
+        <button class="btn btn-primary" onclick="submitSale()">💰 Save Sale</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Sales Records</h2></div>
+      <div class="table-wrap">
+        <table id="salesTable">
+          <thead>
+            <tr>
+              <th>Date</th><th>Produce</th><th>Qty</th><th>Price/Unit</th><th>Revenue</th><th>Buyer</th><th>Notes</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="salesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════════════════════════════════════════
+     FARM SCENE (fixed bottom strip)
+════════════════════════════════════════════ -->
+<div class="farm-scene" id="farmScene">
+  <div class="grass"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JUMPING SPIDER
+════════════════════════════════════════════ -->
+<div class="spider" id="spider" title="Click me!">
+  <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+    <!-- abdomen -->
+    <ellipse cx="22" cy="40" rx="13" ry="11" fill="#1a0a2e"/>
+    <ellipse cx="22" cy="38" rx="9" ry="7" fill="#2d1050" opacity=".8"/>
+    <!-- abdomen stripe -->
+    <ellipse cx="22" cy="36" rx="4" ry="2.5" fill="#e74c3c" opacity=".6"/>
+    <!-- thorax -->
+    <circle cx="31" cy="28" r="8" fill="#2c2c4e"/>
+    <!-- head -->
+    <circle cx="38" cy="21" r="7" fill="#2c2c4e"/>
+    <!-- big cute eyes -->
+    <circle cx="35" cy="19" r="5"  fill="white"/>
+    <circle cx="42" cy="19" r="5"  fill="white"/>
+    <circle cx="35" cy="19" r="3.5" fill="#00c49a"/>
+    <circle cx="42" cy="19" r="3.5" fill="#00c49a"/>
+    <circle cx="35" cy="19" r="2"  fill="#0a0a1e"/>
+    <circle cx="42" cy="19" r="2"  fill="#0a0a1e"/>
+    <!-- eye shine -->
+    <circle cx="34.3" cy="18" r=".9" fill="white"/>
+    <circle cx="41.3" cy="18" r=".9" fill="white"/>
+    <!-- tiny side eyes -->
+    <circle cx="30" cy="17" r="1.8" fill="#0a0a1e"/>
+    <circle cx="47" cy="17" r="1.8" fill="#0a0a1e"/>
+    <!-- chelicerae -->
+    <ellipse cx="35" cy="25" rx="2.2" ry="1.8" fill="#1a0a2e"/>
+    <ellipse cx="41" cy="25" rx="2.2" ry="1.8" fill="#1a0a2e"/>
+    <!-- left legs -->
+    <line x1="25" y1="27" x2="8"  y2="17" stroke="#1a0a2e" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="24" y1="31" x2="5"  y2="27" stroke="#1a0a2e" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="24" y1="36" x2="6"  y2="42" stroke="#1a0a2e" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="25" y1="41" x2="10" y2="51" stroke="#1a0a2e" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- right legs -->
+    <line x1="37" y1="27" x2="54" y2="17" stroke="#1a0a2e" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="38" y1="31" x2="57" y2="27" stroke="#1a0a2e" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="38" y1="36" x2="56" y2="42" stroke="#1a0a2e" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="37" y1="41" x2="52" y2="51" stroke="#1a0a2e" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     EASTER EGG MODAL
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="easterModal">
+  <div class="modal" style="max-width:480px; border-color:#a8d878; border-width:4px;">
+    <button class="modal-close" onclick="closeModal('easterModal')">✕</button>
+    <span class="big-emoji">🌿💛🌾</span>
+    <h2 style="font-size:1.9rem; color:#1e4d0f;">For Farmer A</h2>
+    <div style="background:linear-gradient(135deg,#1e4d0f,#3a8a22); color:#d8f0a0; border-radius:12px; padding:20px 18px; margin:14px 0; line-height:1.85; font-size:1rem; text-align:left;">
+      <p style="color:#d8f0a0; margin-bottom:10px;">You show up. Every single day — through the hard soil and the late freezes and the days when nothing feels like enough. That is not a small thing. That is everything.</p>
+      <p style="color:#d8f0a0; margin-bottom:10px;">You are deeply loved. Not for what you produce or how much you sell or how perfect the rows are — but for exactly who you are, right now, covered in dirt and still going.</p>
+      <p style="color:#d8f0a0; margin-bottom:0;">The land knows your hands. The seeds trust you. And so do we. 💚</p>
+    </div>
+    <p style="font-size:.92rem; color:#5a3e28; font-style:italic;">Keep going, Farmer A. The best of what you're building is still becoming. 🌱</p>
+    <button class="btn btn-primary mt8" onclick="closeModal('easterModal')" style="background:#2d6a1e; width:100%; justify-content:center; font-size:1rem; padding:13px;">
+      Back to the Farm — with love 🌾
+    </button>
+  </div>
+</div>
+
+<!-- Spider Easter Egg Modal -->
+<div class="modal-overlay" id="spiderModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('spiderModal')">✕</button>
+    <span class="big-emoji">🕷️</span>
+    <h2>Hi, I'm Penelope!</h2>
+    <p>I'm a <strong>jumping spider</strong> (Salticidae family) and I absolutely <em>love</em> your farm.</p>
+    <p>Did you know? Jumping spiders don't build webs to catch prey — they hunt! I've already caught <strong>47 aphids</strong> in your garden today. You're welcome. 🐛</p>
+    <p style="font-size:.82rem; color:#aaa; margin-top:8px;">P.S. Click the logo 5× fast for an even bigger secret...</p>
+    <button class="btn btn-primary mt8" onclick="closeModal('spiderModal')">Thanks, Penelope! 🕷️</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ Saved!</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ────────────────────────────────────────
+   QUOTES
+──────────────────────────────────────── */
+const QUOTES = [
+  "You are a capable and caring farmer. Keep going — growth is quiet before it's visible. One day at a time.",
+  "The soil remembers your care.",
+  "Tend what you can today. That is enough.",
+  "What you're growing matters.",
+  '"Producing quality compost is the most important job on an organic farm." — Eliot Coleman',
+  "Healthy soil = resilience.",
+  '"We don\'t inherit the earth from our ancestors, we borrow it from our children." — Native American Proverb',
+  "Bad harvests teach more than good ones ever could.",
+  "Confidence isn't knowing what will happen. It's trusting you'll figure it out when it does.",
+  "Regeneration starts with you regenerating your own belief in yourself.",
+  "Nature forgives faster than you think. There's always next season, next month, next planting.",
+  "The microbes in your soil outnumber the stars. You're never farming alone.",
+  "Doubt is the price of doing something that matters.",
+  "You're not behind schedule. You're exactly where every farmer has been — learning.",
+  "The difference between a master gardener and a beginner is just 10,000 mistakes worth of experience.",
+  '"We might say that the earth has the spirit of growth; that its flesh is the soil." — Leonardo da Vinci',
+  '"The soil is the great connector of lives, the source and destination of all." — Wendell Berry',
+];
+
+function initQuote() {
+  const seen = JSON.parse(localStorage.getItem('ft_seenQuotes') || '[]');
+  let available = QUOTES.map((_, i) => i).filter(i => !seen.includes(i));
+  if (available.length === 0) {
+    localStorage.setItem('ft_seenQuotes', '[]');
+    available = QUOTES.map((_, i) => i);
+  }
+  const pick = available[Math.floor(Math.random() * available.length)];
+  const newSeen = seen.includes(pick) ? seen : [...seen, pick];
+  localStorage.setItem('ft_seenQuotes', JSON.stringify(newSeen));
+  document.getElementById('quoteText').textContent = QUOTES[pick];
+}
+
+/* ────────────────────────────────────────
+   DATE
+──────────────────────────────────────── */
+function initDate() {
+  const now = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('headerDay').textContent = days[now.getDay()];
+  document.getElementById('headerDate').textContent =
+    `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+  // Default date inputs to today
+  const iso = now.toISOString().slice(0,10);
+  document.getElementById('hDate').value = iso;
+  document.getElementById('sDate').value = iso;
+}
+
+/* ────────────────────────────────────────
+   DATA
+──────────────────────────────────────── */
+let DB = { harvests: [], sales: [] };
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem('farmTrackDB');
+    if (raw) DB = JSON.parse(raw);
+  } catch(e) { DB = { harvests: [], sales: [] }; }
+}
+function saveDB() { localStorage.setItem('farmTrackDB', JSON.stringify(DB)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+/* ────────────────────────────────────────
+   NAVIGATION
+──────────────────────────────────────── */
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'harvest')   renderHarvestTable();
+  if (name === 'sales')     renderSalesTable();
+}
+
+/* ────────────────────────────────────────
+   HARVEST CRUD
+──────────────────────────────────────── */
+function getHarvestProduce() {
+  const custom = document.getElementById('hCustomProduce').value.trim();
+  const sel    = document.getElementById('hProduce').value;
+  return custom || sel || '';
+}
+
+function submitHarvest() {
+  const editId  = document.getElementById('harvestEditId').value;
+  const produce = getHarvestProduce();
+  const qty     = parseFloat(document.getElementById('hQty').value);
+  const unit    = document.getElementById('hUnit').value;
+  const date    = document.getElementById('hDate').value;
+  const notes   = document.getElementById('hNotes').value.trim();
+
+  if (!produce) { alert('Please select or enter a produce name.'); return; }
+  if (!qty || qty <= 0) { alert('Please enter a valid quantity.'); return; }
+  if (!date) { alert('Please pick a date.'); return; }
+
+  if (editId) {
+    const idx = DB.harvests.findIndex(h => h.id === editId);
+    if (idx >= 0) DB.harvests[idx] = { ...DB.harvests[idx], produce, qty, unit, date, notes };
+    cancelHarvestEdit();
+    showToast('Harvest updated!');
+  } else {
+    DB.harvests.push({ id: uid(), produce, qty, unit, date, notes, createdAt: Date.now() });
+    showToast('Harvest saved! 🌾');
+  }
+  saveDB();
+  clearHarvestForm();
+  renderHarvestTable();
+}
+
+function clearHarvestForm() {
+  document.getElementById('hCustomProduce').value = '';
+  document.getElementById('hProduce').value = '';
+  document.getElementById('hQty').value = '';
+  document.getElementById('hNotes').value = '';
+  document.getElementById('hDate').value = new Date().toISOString().slice(0,10);
+}
+
+function deleteHarvest(id) {
+  if (!confirm('Delete this harvest record?')) return;
+  DB.harvests = DB.harvests.filter(h => h.id !== id);
+  saveDB();
+  renderHarvestTable();
+  showToast('Record deleted.');
+}
+
+function editHarvest(id) {
+  const h = DB.harvests.find(h => h.id === id);
+  if (!h) return;
+  document.getElementById('harvestEditId').value = h.id;
+  document.getElementById('hDate').value  = h.date;
+  document.getElementById('hQty').value   = h.qty;
+  document.getElementById('hUnit').value  = h.unit;
+  document.getElementById('hNotes').value = h.notes || '';
+  document.getElementById('hCustomProduce').value = h.produce;
+  document.getElementById('hProduce').value = '';
+  document.getElementById('harvestFormTitle').textContent = 'Edit Harvest';
+  document.getElementById('harvestCancelBtn').style.display = 'inline-flex';
+  document.getElementById('harvestFormCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+function cancelHarvestEdit() {
+  document.getElementById('harvestEditId').value = '';
+  document.getElementById('harvestFormTitle').textContent = 'Record a Harvest';
+  document.getElementById('harvestCancelBtn').style.display = 'none';
+  clearHarvestForm();
+}
+
+function renderHarvestTable() {
+  const tbody = document.getElementById('harvestBody');
+  const sorted = [...DB.harvests].sort((a,b) => b.date.localeCompare(a.date));
+  document.getElementById('harvestCount').textContent = `${sorted.length} entr${sorted.length === 1 ? 'y' : 'ies'}`;
+
+  if (!sorted.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No harvests recorded yet. Add your first one above!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = sorted.map(h => `
+    <tr>
+      <td>${formatDate(h.date)}</td>
+      <td><span class="tag">${esc(h.produce)}</span></td>
+      <td><strong>${h.qty}</strong> ${esc(h.unit)}</td>
+      <td style="color:#888;font-size:.82rem">${esc(h.notes || '—')}</td>
+      <td>
+        <button class="btn btn-sm btn-edit" onclick="editHarvest('${h.id}')">✎</button>
+        <button class="btn btn-sm btn-del" onclick="deleteHarvest('${h.id}')">✕</button>
+      </td>
+    </tr>`).join('');
+}
+
+/* ────────────────────────────────────────
+   SALES CRUD
+──────────────────────────────────────── */
+function getSalesProduce() {
+  const custom = document.getElementById('sCustomProduce').value.trim();
+  const sel    = document.getElementById('sProduce').value;
+  return custom || sel || '';
+}
+
+function submitSale() {
+  const editId  = document.getElementById('salesEditId').value;
+  const produce = getSalesProduce();
+  const qty     = parseFloat(document.getElementById('sQty').value);
+  const unit    = document.getElementById('sUnit').value;
+  const price   = parseFloat(document.getElementById('sPrice').value);
+  const date    = document.getElementById('sDate').value;
+  const buyer   = document.getElementById('sBuyer').value;
+  const notes   = document.getElementById('sNotes').value.trim();
+
+  if (!produce) { alert('Please select or enter a produce name.'); return; }
+  if (!qty || qty <= 0) { alert('Please enter a valid quantity.'); return; }
+  if (!price || price < 0) { alert('Please enter a valid price.'); return; }
+  if (!date) { alert('Please pick a date.'); return; }
+
+  const revenue = +(qty * price).toFixed(2);
+
+  if (editId) {
+    const idx = DB.sales.findIndex(s => s.id === editId);
+    if (idx >= 0) DB.sales[idx] = { ...DB.sales[idx], produce, qty, unit, price, revenue, date, buyer, notes };
+    cancelSaleEdit();
+    showToast('Sale updated!');
+  } else {
+    DB.sales.push({ id: uid(), produce, qty, unit, price, revenue, date, buyer, notes, createdAt: Date.now() });
+    showToast('Sale recorded! 💰');
+  }
+  saveDB();
+  clearSalesForm();
+  renderSalesTable();
+}
+
+function clearSalesForm() {
+  document.getElementById('sCustomProduce').value = '';
+  document.getElementById('sProduce').value = '';
+  document.getElementById('sQty').value = '';
+  document.getElementById('sPrice').value = '';
+  document.getElementById('sBuyer').value = '';
+  document.getElementById('sNotes').value = '';
+  document.getElementById('sDate').value = new Date().toISOString().slice(0,10);
+}
+
+function deleteSale(id) {
+  if (!confirm('Delete this sale record?')) return;
+  DB.sales = DB.sales.filter(s => s.id !== id);
+  saveDB();
+  renderSalesTable();
+  showToast('Record deleted.');
+}
+
+function editSale(id) {
+  const s = DB.sales.find(s => s.id === id);
+  if (!s) return;
+  document.getElementById('salesEditId').value  = s.id;
+  document.getElementById('sDate').value        = s.date;
+  document.getElementById('sQty').value         = s.qty;
+  document.getElementById('sUnit').value        = s.unit;
+  document.getElementById('sPrice').value       = s.price;
+  document.getElementById('sBuyer').value       = s.buyer || '';
+  document.getElementById('sNotes').value       = s.notes || '';
+  document.getElementById('sCustomProduce').value = s.produce;
+  document.getElementById('sProduce').value     = '';
+  document.getElementById('salesFormTitle').textContent = 'Edit Sale';
+  document.getElementById('salesCancelBtn').style.display = 'inline-flex';
+  document.getElementById('salesFormCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+function cancelSaleEdit() {
+  document.getElementById('salesEditId').value = '';
+  document.getElementById('salesFormTitle').textContent = 'Record a Sale';
+  document.getElementById('salesCancelBtn').style.display = 'none';
+  clearSalesForm();
+}
+
+function renderSalesTable() {
+  const tbody = document.getElementById('salesBody');
+  const sorted = [...DB.sales].sort((a,b) => b.date.localeCompare(a.date));
+  document.getElementById('salesCount').textContent = `${sorted.length} entr${sorted.length === 1 ? 'y' : 'ies'}`;
+
+  if (!sorted.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No sales recorded yet. Add your first one above!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = sorted.map(s => `
+    <tr>
+      <td>${formatDate(s.date)}</td>
+      <td><span class="tag">${esc(s.produce)}</span></td>
+      <td>${s.qty} ${esc(s.unit)}</td>
+      <td>$${s.price.toFixed(2)}</td>
+      <td><strong>$${s.revenue.toFixed(2)}</strong></td>
+      <td style="font-size:.82rem">${esc(s.buyer || '—')}</td>
+      <td style="color:#888;font-size:.82rem">${esc(s.notes || '—')}</td>
+      <td>
+        <button class="btn btn-sm btn-edit" onclick="editSale('${s.id}')">✎</button>
+        <button class="btn btn-sm btn-del" onclick="deleteSale('${s.id}')">✕</button>
+      </td>
+    </tr>`).join('');
+}
+
+/* ────────────────────────────────────────
+   DASHBOARD
+──────────────────────────────────────── */
+function renderDashboard() {
+  const totalHarvestQty = DB.harvests.reduce((s, h) => s + h.qty, 0);
+  const totalRevenue    = DB.sales.reduce((s, sl) => s + sl.revenue, 0);
+  const totalSales      = DB.sales.length;
+  const totalHarvests   = DB.harvests.length;
+
+  // Top crop by harvest qty
+  const cropMap = {};
+  DB.harvests.forEach(h => { cropMap[h.produce] = (cropMap[h.produce] || 0) + h.qty; });
+  const topCrop = Object.entries(cropMap).sort((a,b) => b[1] - a[1])[0];
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card green">
+      <div class="s-icon">🌾</div>
+      <span class="s-val">${totalHarvests}</span>
+      <div class="s-lbl">Harvest Entries</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="s-icon">💰</div>
+      <span class="s-val">$${totalRevenue.toFixed(0)}</span>
+      <div class="s-lbl">Total Revenue</div>
+    </div>
+    <div class="stat-card earth">
+      <div class="s-icon">🛒</div>
+      <span class="s-val">${totalSales}</span>
+      <div class="s-lbl">Sales Entries</div>
+    </div>
+    <div class="stat-card sky">
+      <div class="s-icon">🏆</div>
+      <span class="s-val" style="font-size:1.2rem">${topCrop ? esc(topCrop[0]) : '—'}</span>
+      <div class="s-lbl">Top Crop</div>
+    </div>
+  `;
+
+  // Harvest chart
+  renderBarChart('harvestChart', cropMap, '', (v) => `${v.toFixed(1)} units`);
+
+  // Revenue chart
+  const revMap = {};
+  DB.sales.forEach(s => { revMap[s.produce] = (revMap[s.produce] || 0) + s.revenue; });
+  renderBarChart('salesChart', revMap, '$', (v) => `$${v.toFixed(0)}`);
+
+  // Recent activity
+  const allActivity = [
+    ...DB.harvests.map(h => ({ type:'harvest', date: h.date, label: h.produce, sub: `${h.qty} ${h.unit} harvested`, ts: h.createdAt || 0 })),
+    ...DB.sales.map(s => ({ type:'sale', date: s.date, label: s.produce, sub: `${s.qty} ${s.unit} → $${s.revenue.toFixed(2)}`, ts: s.createdAt || 0 })),
+  ].sort((a,b) => b.ts - a.ts).slice(0, 10);
+
+  const actEl = document.getElementById('recentActivity');
+  if (!allActivity.length) {
+    actEl.innerHTML = '<div class="no-data">Nothing logged yet. Start tracking!</div>';
+  } else {
+    actEl.innerHTML = allActivity.map(a => `
+      <div class="activity-item">
+        <div class="a-badge ${a.type}">${a.type === 'harvest' ? '🌾' : '💰'}</div>
+        <div class="a-info">
+          <div class="a-main">${esc(a.label)}</div>
+          <div class="a-sub">${a.sub} · ${formatDate(a.date)}</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+function renderBarChart(elId, dataMap, prefix, fmtFn) {
+  const el = document.getElementById(elId);
+  const entries = Object.entries(dataMap).sort((a,b) => b[1] - a[1]).slice(0, 8);
+  if (!entries.length) { el.innerHTML = '<div class="no-data">No data yet.</div>'; return; }
+  const max = entries[0][1];
+  el.innerHTML = entries.map(([label, val]) => `
+    <div class="bar-row">
+      <div class="bar-lbl" title="${esc(label)}">${esc(label)}</div>
+      <div class="bar-wrap">
+        <div class="bar-fill" style="width:${(val/max*100).toFixed(1)}%"></div>
+      </div>
+      <div class="bar-val">${fmtFn(val)}</div>
+    </div>`).join('');
+}
+
+/* ────────────────────────────────────────
+   HELPERS
+──────────────────────────────────────── */
+function formatDate(iso) {
+  if (!iso) return '—';
+  const [y,m,d] = iso.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[+m-1]} ${+d}, ${y}`;
+}
+
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ────────────────────────────────────────
+   TOAST
+──────────────────────────────────────── */
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ────────────────────────────────────────
+   MODAL
+──────────────────────────────────────── */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+/* ────────────────────────────────────────
+   EASTER EGG — Logo click ×5
+──────────────────────────────────────── */
+let logoClicks = 0, logoTimer = null;
+document.getElementById('logoBtn').addEventListener('click', () => {
+  logoClicks++;
+  if (logoTimer) clearTimeout(logoTimer);
+  logoTimer = setTimeout(() => { logoClicks = 0; }, 2000);
+  if (logoClicks >= 5) {
+    logoClicks = 0;
+    openModal('easterModal');
+  }
+});
+
+/* ────────────────────────────────────────
+   JUMPING SPIDER
+──────────────────────────────────────── */
+const spiderEl = document.getElementById('spider');
+let spiderMoveTimer = null;
+let spiderClickCount = 0, spiderClickTimer = null;
+
+function moveSpider() {
+  const pad = 60;
+  const maxX = window.innerWidth  - pad;
+  const maxY = window.innerHeight - 160;
+  const minY = 130;
+  spiderEl.style.left = (pad/2 + Math.random() * (maxX - pad/2)) + 'px';
+  spiderEl.style.top  = (minY  + Math.random() * (maxY - minY)) + 'px';
+  spiderMoveTimer = setTimeout(moveSpider, 15000 + Math.random() * 5000);
+}
+
+// Initial position
+spiderEl.style.left = '80px';
+spiderEl.style.top  = '180px';
+
+spiderEl.addEventListener('click', () => {
+  spiderClickCount++;
+  if (spiderClickTimer) clearTimeout(spiderClickTimer);
+  spiderClickTimer = setTimeout(() => { spiderClickCount = 0; }, 3000);
+  if (spiderClickCount >= 1) {
+    spiderClickCount = 0;
+    openModal('spiderModal');
+  }
+});
+
+/* ────────────────────────────────────────
+   CHICKENS
+──────────────────────────────────────── */
+const CHICKEN_COLORS = [
+  { body: '#f5f5f0', wing: '#e0e0d8', comb: '#cc2200', beak: '#e8890a', eye: '#1a1a1a' }, // white
+  { body: '#c8860a', wing: '#a06808', comb: '#cc2200', beak: '#e8890a', eye: '#1a1a1a' }, // golden
+  { body: '#2a1a0a', wing: '#1a0a00', comb: '#cc2200', beak: '#e8890a', eye: '#fff' },    // black
+  { body: '#c47a50', wing: '#a05a30', comb: '#cc2200', beak: '#e8890a', eye: '#1a1a1a' }, // speckled
+];
+
+function chickenSVG(c) {
+  return `<svg viewBox="0 0 54 50" xmlns="http://www.w3.org/2000/svg">
+    <!-- tail feathers -->
+    <path d="M8 26 L2 18 M8 27 L1 26 M8 28 L2 36" stroke="${c.wing}" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <!-- body -->
+    <ellipse cx="22" cy="34" rx="14" ry="10" fill="${c.body}" stroke="${c.wing}" stroke-width="1"/>
+    <!-- wing -->
+    <ellipse cx="19" cy="33" rx="9" ry="5.5" fill="${c.wing}" stroke="${c.body}" stroke-width=".5" transform="rotate(-8 19 33)"/>
+    <!-- head -->
+    <circle cx="34" cy="24" r="9" fill="${c.body}" stroke="${c.wing}" stroke-width="1"/>
+    <!-- comb -->
+    <path d="M30 16 Q31 12 33 15 Q34 11 36 15 Q37 12 38 16" fill="${c.comb}" stroke="${c.comb}" stroke-width=".5" stroke-linejoin="round"/>
+    <!-- wattle -->
+    <ellipse cx="37" cy="28" rx="2.5" ry="3" fill="${c.comb}" opacity=".8"/>
+    <!-- beak -->
+    <path d="M42 23 L47 25 L42 27 Z" fill="${c.beak}"/>
+    <!-- eye -->
+    <circle cx="38" cy="22" r="2.5" fill="${c.eye}"/>
+    <circle cx="38.5" cy="21.5" r=".8" fill="white" opacity=".7"/>
+    <!-- legs -->
+    <line x1="20" y1="43" x2="18" y2="50" stroke="${c.beak}" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="26" y1="43" x2="28" y2="50" stroke="${c.beak}" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- feet -->
+    <path d="M15 50 L18 50 M18 50 L20 48" stroke="${c.beak}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <path d="M25 50 L28 50 M28 50 L31 48" stroke="${c.beak}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  </svg>`;
+}
+
+const chickens = [];
+
+function initChickens() {
+  const scene = document.getElementById('farmScene');
+  const configs = [
+    { x: 120,  dir: 1,  speed: .55, color: CHICKEN_COLORS[0] },
+    { x: 400,  dir: -1, speed: .42, color: CHICKEN_COLORS[1] },
+    { x: 700,  dir: 1,  speed: .60, color: CHICKEN_COLORS[2] },
+    { x: 950,  dir: -1, speed: .48, color: CHICKEN_COLORS[3] },
+  ];
+  configs.forEach((cfg, i) => {
+    const div = document.createElement('div');
+    div.className = 'chicken walk';
+    div.innerHTML = chickenSVG(cfg.color);
+    div.style.cssText = `left:${cfg.x}px; --facing:${cfg.dir};`;
+    div.addEventListener('click', () => {
+      div.style.transform = `scaleX(${cfg.dir}) scale(1.3)`;
+      setTimeout(() => div.style.transform = `scaleX(${cfg.dir})`, 300);
+      const clucks = ['Cluck!','Bawk!','Cluck cluck!','Bawwk!','Buk buk buk!'];
+      showToast(clucks[Math.floor(Math.random() * clucks.length)] + ' 🐔');
+    });
+    div.style.pointerEvents = 'all';
+    scene.appendChild(div);
+    chickens.push({ el: div, x: cfg.x, dir: cfg.dir, speed: cfg.speed, pecking: false, peckTimeout: null, stepTimer: 0 });
+  });
+  animateChickens();
+}
+
+function animateChickens() {
+  const W = window.innerWidth;
+  chickens.forEach(c => {
+    if (c.pecking) return;
+    c.x += c.dir * c.speed;
+    // wrap around
+    if (c.x > W + 60)  c.x = -60;
+    if (c.x < -60) c.x = W + 60;
+
+    c.el.style.left = c.x + 'px';
+    c.el.style.setProperty('--facing', c.dir);
+
+    // Random direction change
+    if (Math.random() < .002) {
+      c.dir *= -1;
+      c.el.style.setProperty('--facing', c.dir);
+    }
+
+    // Random peck
+    if (!c.peckTimeout && Math.random() < .0012) {
+      c.pecking = true;
+      c.el.classList.remove('walk');
+      c.el.classList.add('peck');
+      c.peckTimeout = setTimeout(() => {
+        c.pecking = false;
+        c.el.classList.remove('peck');
+        c.el.classList.add('walk');
+        c.peckTimeout = null;
+      }, 1100 + Math.random() * 600);
+    }
+  });
+  requestAnimationFrame(animateChickens);
+}
+
+/* ────────────────────────────────────────
+   INIT
+──────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  loadDB();
+  initQuote();
+  initDate();
+  renderDashboard();
+  renderHarvestTable();
+  renderSalesTable();
+  initChickens();
+  setTimeout(moveSpider, 1500);
+});
+</script>
+
+<!-- ── Service Worker Registration ── -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('cricketdawg SW registered:', reg.scope))
+        .catch(err => console.warn('SW registration failed:', err));
+    });
+  }
+</script>
+</body>
+</html>

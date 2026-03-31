@@ -1,0 +1,42 @@
+{
+  "name": "cricketdawg",
+  "short_name": "cricketdawg",
+  "description": "Harvest & Sales Tracker — Your farm. Your story.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1e4d0f",
+  "theme_color": "#2d6a1e",
+  "lang": "en",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Log Harvest",
+      "short_name": "Harvest",
+      "description": "Jump straight to recording a harvest",
+      "url": "./index.html#harvest"
+    },
+    {
+      "name": "Log Sale",
+      "short_name": "Sale",
+      "description": "Jump straight to recording a sale",
+      "url": "./index.html#sales"
+    }
+  ]
+}
